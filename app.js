@@ -50,10 +50,10 @@ const views = {
     <div class="row">${btn("month","&lt;","o",-1)}<h2>${month.toLocaleDateString("id-ID",{month:"long",year:"numeric"})}</h2>${btn("month","&gt;","o",1)}</div>
     <div class="cal">${["Min","Sen","Sel","Rab","Kam","Jum","Sab"].map(h=>`<b>${h}</b>`).join("")}${cells}</div>
     <small><i class="k" style="background:#e0e0e0"></i>Kosong &nbsp; <i class="k" style="background:#ffb74d"></i>Ada booking &nbsp; <i class="k" style="background:#1976d2"></i>Hari ini</small>
-    ${btn("day","Cek Booking Hari Ini","",key(new Date()))}${btn("refresh","Refresh Data","o")}${btn("dev","Developer Options","o")}${btn("logout","Kembali ke Panel Awal","o")}`;
+    ${btn("day","Cek Booking Hari Ini","",key(new Date()))}${btn("refresh","Refresh ","o")}${btn("dev","Developer Options","o")}${btn("logout","Kembali ke Panel Awal","o")}`;
   },
   list: () => `<h2>List Booking</h2><div>${pretty(date)}</div>
-    ${bookings.filter(b=>b.date===date).sort((a,b)=>(a.time||"").localeCompare(b.time||"")).map(b=>`<div class="card" data-a="open" data-v="${esc(b.id)}" role="button"><b>${esc(b.name)}</b><br>Jam ${esc(b.time)} | ${type(b)}</div>`).join("") || "Belum ada booking."}
+    ${bookings.filter(b=>b.date===date).sort((a,b)=>(a.time||"").localeCompare(b.time||"")).map(b=>`<div class="card" -a="open" -v="${esc(b.id)}" role="button"><b>${esc(b.name)}</b><br>Jam ${esc(b.time)} | ${type(b)}</div>`).join("") || "Belum ada booking."}
     ${admin()?btn("add","+ Tambah Booking"):""}${btn("cal","Kembali ke Kalender","o")}`,
   detail: () => {
     const b=bookings.find(x=>x.id===selId);
@@ -61,7 +61,7 @@ const views = {
     const rows=[["Nama",b.name],["Tanggal",pretty(b.date)],["Jam",b.time],["Jumlah",b.people+" orang"],["Telp",b.phone||"-"],["Jenis",type(b)]];
     if(!b.takeAway) rows.push(["Meja",b.table]);
     const lines=menu(b.note);
-    const msg=["*====== DATA BOOKING ======*", ...rows.filter(r=>r[0]!=="Telp").map(r=>`*${r[0]}* : ${r[1]}`), "*============MENU============*", ...lines.map(l=>l.head?`*${l.t}*`:l.t)].join("\n");
+    const msg=["*======= DATA BOOKING =======*", ...rows.filter(r=>r[0]!=="Telp").map(r=>`*${r[0]}* : ${r[1]}`), "*============MENU============*", ...lines.map(l=>l.head?`*${l.t}*`:l.t)].join("\n");
     let no=(b.phone||"").replace(/\D/g,""); if(no.startsWith("0")) no="62"+no.slice(1); else if(no.startsWith("8")) no="62"+no;
     const link=(url,t,color)=>`<a class="btn" style="background:${color}" target="_blank" rel="noopener" href="${url}">${t}</a>`;
     return `<h2>Data Booking</h2><div class="card">${rows.map(r=>`<div><b>${r[0]}</b> : ${esc(r[1])}</div>`).join("")}
