@@ -34,7 +34,8 @@ function accountList(){
 }
 
 const views = {
-  login: () => `<h1>SHSD BOOK</h1>
+    login: () => `<img src="banner.png" alt="Banner SHSD BOOK" style="display:block;width:100%;max-width:250px;height:auto;margin:0 auto 12px">
+    <h1>SHSD BOOK</h1>
     <input id="code" type="password" inputmode="numeric" maxlength="6" placeholder="Kode admin / developer">
     <div id="err" class="err"></div>
     ${btn("login","Login sebagai Admin")}${btn("guest","Login sebagai Waiter","o")}`,
