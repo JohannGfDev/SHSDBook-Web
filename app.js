@@ -40,7 +40,8 @@ const views = {
   login: () => `<img src="banner.png" alt="Banner SHSD BOOK" style="display:block;width:100%;max-width:250px;height:auto;margin:0 auto 12px">
     <input id="code" type="password" inputmode="numeric" maxlength="6" placeholder="Kode admin / developer">
     <div id="err" class="err"></div>
-    ${btn("login","Login sebagai Admin")}${btn("guest","Login sebagai Waiter","o")}`,
+    ${btn("login","Login sebagai Admin")}${btn("guest","Login sebagai Waiter","o")}
+    <div style="position:fixed;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom, 0px));text-align:center;color:grey;font-size:12px;pointer-events:none">copyright @JohannFaust</div>`,
   cal: () => {
     const y=month.getFullYear(), m=month.getMonth(), count={};
     bookings.forEach(b=>count[b.date]=(count[b.date]||0)+1);
