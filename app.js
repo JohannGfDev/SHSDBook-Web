@@ -29,15 +29,15 @@ const menu = note => (note||"").split("\n").map(l=>l.trim().replace(/^•|^- /,"
 const edited = b => b.editedBy ? `<small>Terakhir diedit oleh: ${esc(b.editedBy)} (${esc(b.editedAt)})</small>` : "";
 
 function accountList(){
-  const list = accounts.filter(a=>a.role==="admin").sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+  const list = accounts.filter(a=>a.role==="").sort((a,b)=>(a.name||"").localeCompare(b.name||""));
   return list.map(a=>`<div class="card row"><span><b>${esc(a.name)}</b><br>Kode: ${esc(a.id)}</span><span class="row">${btn("editAcc","Edit","o",a.id)}${btn("delAcc","Hapus","o",a.id)}</span></div>`).join("") || "Belum ada akun.";
 }
 
 const views = {
   login: () => `<h1>SHSD BOOK</h1>
-    <input id="code" type="password" inputmode="numeric" maxlength="6" placeholder="Kode admin / developer">
+    <input id="code" type="password" inputmode="numeric" maxlength="6" placeholder="Kode  / developer">
     <div id="err" class="err"></div>
-    ${btn("login","Login sebagai Admin")}${btn("guest","Login sebagai Waiter","o")}`,
+    ${btn("login","Login sebagai ")}${btn("guest","Login sebagai Waiter","o")}`,
   cal: () => {
     const y=month.getFullYear(), m=month.getMonth(), count={};
     bookings.forEach(b=>count[b.date]=(count[b.date]||0)+1);
@@ -69,7 +69,7 @@ const views = {
         Jam ${esc(b.time)} | ${type(b)}
       </div>
     `).join("") || "Belum ada booking."}
-  ${admin() ? btn("add","+ Tambah Booking") : ""}
+  ${() ? btn("add","+ Tambah Booking") : ""}
   ${btn("cal","Kembali ke Kalender","o")}
 `,
   detail: () => {
@@ -83,9 +83,9 @@ const views = {
     const link=(url,t,color)=>`<a class="btn" style="background:${color}" target="_blank" rel="noopener" href="${url}">${t}</a>`;
     return `<h2>Data Booking</h2><div class="card">${rows.map(r=>`<div><b>${r[0]}</b> : ${esc(r[1])}</div>`).join("")}
       <b>=========== MENU ===========</b>${lines.map(l=>`<div>${l.head?`<b>${esc(l.t)}</b>`:esc(l.t)}</div>`).join("")||"<div>-</div>"}${edited(b)}</div>
-      ${admin()&&no.length>=8?link("https://wa.me/"+no,"Hubungi Tamu","#128c7e"):""}
+      ${()&&no.length>=8?link("https://wa.me/"+no,"Hubungi Tamu","#128c7e"):""}
       ${link("https://wa.me/?text="+encodeURIComponent(msg),"Bagikan ke WhatsApp","#1b7f3b")}
-      ${admin()?btn("edit","Edit")+btn("del","Hapus","red"):""}${btn("list","Kembali ke List","o")}`;
+      ${()?btn("edit","Edit")+btn("del","Hapus","red"):""}${btn("list","Kembali ke List","o")}`;
   },
   form: () => {
     const b=bookings.find(x=>x.id===selId)||{};
@@ -99,9 +99,9 @@ const views = {
     <label>Menu (satu per baris)<textarea id="note" rows="6" placeholder="Makanan :&#10;Bakso&#10;Minuman :&#10;Jus">${esc(b.note)}</textarea></label>
     <div id="err" class="err"></div>${btn("save","Simpan")}${btn("back","Batal","o")}`;
   },
-  dev: () => `<h2>Developer Options</h2><b>Tambah / edit admin cabang</b>
+  dev: () => `<h2>Developer Options</h2><b>Tambah / edit admin</b>
     <input id="aname" placeholder="Nama"><input id="acode" inputmode="numeric" maxlength="6" placeholder="Kode (6 angka)">
-    ${btn("saveAcc","Simpan Akun")}<b>Daftar admin cabang</b><div id="accs">${accountList()}</div>
+    ${btn("saveAcc","Simpan Akun")}<b>Daftar admin</b><div id="accs">${accountList()}</div>
     <b>Ganti kode developer</b><input id="dcode" inputmode="numeric" maxlength="6" placeholder="Kode developer baru">
     ${btn("saveDev","Ganti Kode Developer")}${btn("cal","Kembali ke Kalender","o")}`
 };
