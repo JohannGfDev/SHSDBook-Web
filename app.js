@@ -52,9 +52,26 @@ const views = {
     <small><i class="k" style="background:#e0e0e0"></i>Kosong &nbsp; <i class="k" style="background:#ffb74d"></i>Ada booking &nbsp; <i class="k" style="background:#1976d2"></i>Hari ini</small>
     ${btn("day","Cek Booking Hari Ini","",key(new Date()))}${btn("refresh","Refresh ","o")}${btn("dev","Developer Options","o")}${btn("logout","Kembali ke Panel Awal","o")}`;
   },
-  list: () => `<h2>List Booking</h2><div>${pretty(date)}</div>
-    ${bookings.filter(b=>b.date===date).sort((a,b)=>(a.time||"").localeCompare(b.time||"")).map(b=>`<div class="card" -a="open" -v="${esc(b.id)}" role="button"><b>${esc(b.name)}</b><br>Jam ${esc(b.time)} | ${type(b)}</div>`).join("") || "Belum ada booking."}
-    ${admin()?btn("add","+ Tambah Booking"):""}${btn("cal","Kembali ke Kalender","o")}`,
+  list: () => `
+  <h2>List Booking</h2>
+  <div>${pretty(date)}</div>
+  ${bookings
+    .filter(b => b.date === date)
+    .sort((a,b) => (a.time || "").localeCompare(b.time || ""))
+    .map(b => `
+      <div class="card"
+           data-a="open"
+           data-v="${esc(b.id)}"
+           role="button"
+           tabindex="0"
+           style="cursor:pointer">
+        <b>${esc(b.name)}</b><br>
+        Jam ${esc(b.time)} | ${type(b)}
+      </div>
+    `).join("") || "Belum ada booking."}
+  ${admin() ? btn("add","+ Tambah Booking") : ""}
+  ${btn("cal","Kembali ke Kalender","o")}
+`,
   detail: () => {
     const b=bookings.find(x=>x.id===selId);
     if(!b) return `Booking tidak ditemukan atau sedang dimuat.${btn("list","Kembali ke List","o")}`;
