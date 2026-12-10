@@ -18,7 +18,10 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const key = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const pretty = k => new Date(k+"T00:00").toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-const type = b => b.takeAway ? "Dibungkus 🛍️" : "Makan di tempat";
+const type = b => b.takeAway ? "Dibungkus" : "Makan di tempat";
+const rupiah = n => "Rp " + Number(n).toLocaleString("id-ID");
+const depoIcon = '<img src="ic_deposit.png" alt="Deposit" style="width:24px;height:24px;vertical-align:middle">';
+const bagIcon = '<img src="ic_bungkus.png" alt="" style="width:24px;height:24px;vertical-align:middle">';
 const admin = () => user.role !== "guest";
 const btn = (a, t, c="", v="") => `<button class="${c}" data-a="${a}" data-v="${esc(v)}">${t}</button>`;
 let timer;
@@ -34,7 +37,7 @@ function accountList(){
 }
 
 const views = {
-    login: () => `<img src="banner.png" alt="Banner SHSD BOOK" style="display:block;width:100%;max-width:250px;height:auto;margin:0 auto 12px">
+  login: () => `<img src="banner.png" alt="Banner SHSD BOOK" style="display:block;width:100%;max-width:250px;height:auto;margin:0 auto 12px">
     <input id="code" type="password" inputmode="numeric" maxlength="6" placeholder="Kode admin / developer">
     <div id="err" class="err"></div>
     ${btn("login","Login sebagai Admin")}${btn("guest","Login sebagai Waiter","o")}`,
@@ -60,8 +63,9 @@ const views = {
       .sort((a,b) => (a.time || "").localeCompare(b.time || ""))
       .map(b => `
         <div class="card" data-a="open" data-v="${esc(b.id)}" role="button" tabindex="0" style="cursor:pointer">
-          <b>${esc(b.name)}</b><br>
-          Jam ${esc(b.time)} | ${type(b)}
+          <b>${esc(b.name)}</b> ${b.deposit>0 ? depoIcon : ""}<br>
+          Jam ${esc(b.time)} | ${type(b)} ${b.takeAway ? bagIcon : ""}
+          ${b.takeAway ? "" : `<br>Meja: ${esc(b.table || "-")}`}
         </div>
       `).join("") || "Belum ada booking."}
     ${admin() ? btn("add","+ Tambah Booking") : ""}
@@ -70,13 +74,14 @@ const views = {
   detail: () => {
     const b=bookings.find(x=>x.id===selId);
     if(!b) return `Booking tidak ditemukan atau sedang dimuat.${btn("list","Kembali ke List","o")}`;
-    const rows=[["Nama",b.name],["Tanggal",pretty(b.date)],["Jam",b.time],["Jumlah",b.people+" orang"],["Telp",b.phone||"-"],["Jenis",type(b)]];
-    if(!b.takeAway) rows.push(["Meja",b.table]);
+    const rows=[["Nama",b.name],["Tanggal",pretty(b.date)],["Jam",b.time],["Jumlah",b.people>0?b.people+" orang":"-"],["Telp",b.phone||"-"],["Jenis",type(b)]];
+    if(!b.takeAway) rows.push(["Meja",b.table||"-"]);
+    rows.push(["Deposit",b.deposit>0?rupiah(b.deposit):"-"]);
     const lines=menu(b.note);
-    const msg=["*======== DATA BOOKING ========*", ...rows.filter(r=>r[0]!=="Telp").map(r=>`*${r[0]}* : ${r[1]}`), "*============MENU============*", ...lines.map(l=>l.head?`*${l.t}*`:l.t)].join("\n");
+    const msg=["*======== DATA BOOKING ========*", ...rows.filter(r=>r[0]!=="Telp"&&r[1]!=="-").map(r=>`*${r[0]}* : ${r[1]}`), "*============MENU============*", ...lines.map(l=>l.head?`*${l.t}*`:l.t)].join("\n");
     let no=(b.phone||"").replace(/\D/g,""); if(no.startsWith("0")) no="62"+no.slice(1); else if(no.startsWith("8")) no="62"+no;
     const link=(url,t,color)=>`<a class="btn" style="background:${color}" target="_blank" rel="noopener" href="${url}">${t}</a>`;
-    return `<h2>Data Booking</h2><div class="card">${rows.map(r=>`<div><b>${r[0]}</b> : ${esc(r[1])}</div>`).join("")}
+    return `<h2>Data Booking</h2><div class="card">${rows.map(r=>`<div><b>${r[0]}</b> : ${esc(r[1])} ${r[0]==="Deposit"&&b.deposit>0?depoIcon:""}${r[0]==="Jenis"&&b.takeAway?bagIcon:""}</div>`).join("")}
       <b>=========== MENU ===========</b>${lines.map(l=>`<div>${l.head?`<b>${esc(l.t)}</b>`:esc(l.t)}</div>`).join("")||"<div>-</div>"}${edited(b)}</div>
       ${admin()&&no.length>=8?link("https://wa.me/"+no,"Hubungi Tamu","#128c7e"):""}
       ${link("https://wa.me/?text="+encodeURIComponent(msg),"Bagikan ke WhatsApp","#1b7f3b")}
@@ -86,10 +91,12 @@ const views = {
     const b=bookings.find(x=>x.id===selId)||{};
     return `<h2>${selId?"Edit":"Tambah"} Booking</h2><div>${pretty(date)}</div>${edited(b)}
     <label>Nama<input id="name" value="${esc(b.name)}"></label>
-    <label>Jumlah orang<input id="people" type="number" inputmode="numeric" value="${esc(b.people)}"></label>
-    <label>Nomor telp<input id="phone" type="tel" value="${esc(b.phone)}"></label>
-    <div><label><input type="radio" name="t" value="0" ${b.takeAway?"":"checked"}> Makan di tempat</label> &nbsp; <label><input type="radio" name="t" value="1" id="take" ${b.takeAway?"checked":""}> Dibungkus 🛍️</label></div>
-    <label id="tableBox" ${b.takeAway?"hidden":""}>Nama meja<input id="table" value="${esc(b.table)}"></label>
+    <label>Jumlah orang (opsional)<input id="people" type="number" inputmode="numeric" value="${esc(b.people||"")}"></label>
+    <label>Nomor telp (opsional)<input id="phone" type="tel" value="${esc(b.phone)}"></label>
+    <div><label><input type="radio" name="t" value="0" ${b.takeAway?"":"checked"}> Makan di tempat</label> &nbsp; <label><input type="radio" name="t" value="1" id="take" ${b.takeAway?"checked":""}> Dibungkus ${bagIcon}</label></div>
+    <label id="tableBox" ${b.takeAway?"hidden":""}>Nama meja (opsional)<input id="table" value="${esc(b.table)}"></label>
+    <div><label><input type="checkbox" role="switch" id="hasDepo" ${b.deposit>0?"checked":""}> Deposit ${depoIcon}</label></div>
+    <label id="depoBox" ${b.deposit>0?"":"hidden"}>Nominal deposit (Rp)<input id="deposit" inputmode="numeric" value="${esc(b.deposit||"")}"></label>
     <label>Jam<input id="time" type="time" value="${esc(b.time)}"></label>
     <label>Menu (satu per baris)<textarea id="note" rows="6" placeholder="Makanan :&#10;Bakso&#10;Minuman :&#10;Jus">${esc(b.note)}</textarea></label>
     <div id="err" class="err"></div>${btn("save","Simpan")}${btn("back","Batal","o")}`;
@@ -158,12 +165,13 @@ const actions = {
     show("list"); deleteDoc(ref("bookings",b.id)).catch(fail);
   },
   save(){
-    const v=id=>$(id).value.trim(), takeAway=$("take").checked, people=parseInt(v("people"))||0;
-    const err=!v("name")?"Nama wajib diisi":people<=0?"Jumlah orang wajib diisi":!v("time")?"Jam wajib dipilih":!takeAway&&!v("table")?"Nama meja wajib diisi":"";
+    const v=id=>$(id).value.trim(), takeAway=$("take").checked, people=Math.max(parseInt(v("people"))||0, 0);
+    const hasDepo=$("hasDepo").checked, deposit=hasDepo ? Number(v("deposit").replace(/\D/g,"")) : 0;
+    const err=!v("name")?"Nama wajib diisi":!v("time")?"Jam wajib dipilih":hasDepo&&deposit<=0?"Isi nominal deposit atau matikan deposit":"";
     if(err) return $("err").textContent=err;
     const now=new Date(), editedAt=now.toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})+" "+now.toTimeString().slice(0,5);
     selId=selId||(crypto.randomUUID?.() ?? String(Date.now()));
-    setDoc(ref("bookings",selId),{date, time:v("time"), name:v("name"), people, phone:v("phone"), takeAway, table:takeAway?"":v("table"), note:v("note"), editedBy:user.name, editedAt}).catch(fail);
+    setDoc(ref("bookings",selId),{date, time:v("time"), name:v("name"), people, phone:v("phone"), takeAway, table:takeAway?"":v("table"), deposit, note:v("note"), editedBy:user.name, editedAt}).catch(fail);
     show("detail");
   },
   dev(){
@@ -204,6 +212,9 @@ document.addEventListener("click", async e=>{
   try { await actions[el.dataset.a](el.dataset.v); } catch(err){ fail(err); }
   busy=false; el.disabled=false;
 });
-document.addEventListener("change", e=>{ if(e.target.name==="t") $("tableBox").hidden=$("take").checked; });
+document.addEventListener("change", e=>{
+  if(e.target.name==="t") $("tableBox").hidden=$("take").checked;
+  if(e.target.id==="hasDepo") $("depoBox").hidden=!e.target.checked;
+});
 show("login");
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
