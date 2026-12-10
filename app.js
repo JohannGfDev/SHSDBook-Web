@@ -78,11 +78,11 @@ const views = {
     const rows=[["Nama",b.name],["Tanggal",pretty(b.date)],["Jam",b.time],["Jumlah",b.people+" orang"],["Telp",b.phone||"-"],["Jenis",type(b)]];
     if(!b.takeAway) rows.push(["Meja",b.table]);
     const lines=menu(b.note);
-    const msg=["*======= DATA BOOKING =======*", ...rows.filter(r=>r[0]!=="Telp").map(r=>`*${r[0]}* : ${r[1]}`), "*============MENU============*", ...lines.map(l=>l.head?`*${l.t}*`:l.t)].join("\n");
+    const msg=["*======== DATA BOOKING ========*", ...rows.filter(r=>r[0]!=="Telp").map(r=>`*${r[0]}* : ${r[1]}`), "*============MENU============*", ...lines.map(l=>l.head?`*${l.t}*`:l.t)].join("\n");
     let no=(b.phone||"").replace(/\D/g,""); if(no.startsWith("0")) no="62"+no.slice(1); else if(no.startsWith("8")) no="62"+no;
     const link=(url,t,color)=>`<a class="btn" style="background:${color}" target="_blank" rel="noopener" href="${url}">${t}</a>`;
     return `<h2>Data Booking</h2><div class="card">${rows.map(r=>`<div><b>${r[0]}</b> : ${esc(r[1])}</div>`).join("")}
-      <b>============MENU============</b>${lines.map(l=>`<div>${l.head?`<b>${esc(l.t)}</b>`:esc(l.t)}</div>`).join("")||"<div>-</div>"}${edited(b)}</div>
+      <b>=========== MENU ===========</b>${lines.map(l=>`<div>${l.head?`<b>${esc(l.t)}</b>`:esc(l.t)}</div>`).join("")||"<div>-</div>"}${edited(b)}</div>
       ${admin()&&no.length>=8?link("https://wa.me/"+no,"Hubungi Tamu","#128c7e"):""}
       ${link("https://wa.me/?text="+encodeURIComponent(msg),"Bagikan ke WhatsApp","#1b7f3b")}
       ${admin()?btn("edit","Edit")+btn("del","Hapus","red"):""}${btn("list","Kembali ke List","o")}`;
