@@ -133,7 +133,7 @@ const actions = {
   async guest(){
     const u=await signIn();
     deleteDoc(ref("sessions",u.uid)).catch(()=>{});
-    start({role:"guest",name:"Guest"});
+    start({role:"guest",name:"Waiter"});
   },
   logout(){
     stops.forEach(f=>f()); bookings=[]; accounts=[];
