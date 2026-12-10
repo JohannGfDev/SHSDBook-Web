@@ -4,7 +4,7 @@ import { getAuth } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth
 import { getFirestore } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyDtG0-IA3I_H2NGFXVa_Epug_3dN2JTTH0",
+  apiKey: "AIzaSyDt0G-IA3I_H2NGFXVa_Epug_3dN2JTTH0",
   authDomain: "shsd-bookap-android-studio.firebaseapp.com",
   projectId: "shsd-bookap-android-studio",
   storageBucket: "shsd-bookap-android-studio.firebasestorage.app",
