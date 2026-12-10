@@ -99,7 +99,7 @@ const views = {
     <label>Menu (satu per baris)<textarea id="note" rows="6" placeholder="Makanan :&#10;Bakso&#10;Minuman :&#10;Jus">${esc(b.note)}</textarea></label>
     <div id="err" class="err"></div>${btn("save","Simpan")}${btn("back","Batal","o")}`;
   },
-  dev: () => `<h2>Developer Options</h2><b>Tambah / edit admin</b>
+  dev: () => `<h2>Developer Options</h2><b>Tambah / edit </b>
     <input id="aname" placeholder="Nama"><input id="acode" inputmode="numeric" maxlength="6" placeholder="Kode (6 angka)">
     ${btn("saveAcc","Simpan Akun")}<b>Daftar admin</b><div id="accs">${accountList()}</div>
     <b>Ganti kode developer</b><input id="dcode" inputmode="numeric" maxlength="6" placeholder="Kode developer baru">
