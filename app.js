@@ -41,7 +41,7 @@ const views = {
     <input id="code" type="password" inputmode="numeric" maxlength="6" placeholder="Kode admin / developer">
     <div id="err" class="err"></div>
     ${btn("login","Login sebagai Admin")}${btn("guest","Login sebagai Waiter","o")}
-    <div style="position:fixed;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom, 0px));text-align:center;color:grey;font-size:12px;pointer-events:none">©JohannFaust 2026</div>`,
+    <div style="position:fixed;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom, 0px));text-align:center;color:grey;font-size:12px;pointer-events:none">©GameZilla 2026</div>`,
   cal: () => {
     const y=month.getFullYear(), m=month.getMonth(), count={};
     bookings.forEach(b=>count[b.date]=(count[b.date]||0)+1);
