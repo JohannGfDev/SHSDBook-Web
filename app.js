@@ -63,10 +63,16 @@ const views = {
       .filter(b => b.date === date)
       .sort((a,b) => (a.time || "").localeCompare(b.time || ""))
       .map(b => `
-        <div class="card" data-a="open" data-v="${esc(b.id)}" role="button" tabindex="0" style="cursor:pointer">
-          <b>${esc(b.name)}</b> ${b.deposit>0 ? depoIcon : ""}<br>
-          Jam ${esc(b.time)} | ${type(b)} ${b.takeAway ? bagIcon : ""}
-          ${b.takeAway ? "" : `<br>Meja: ${esc(b.table || "-")}`}
+        <div class="card" data-a="open" data-v="${esc(b.id)}" role="button" tabindex="0" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px">
+          <div style="min-width:0;overflow-wrap:anywhere">
+            <b>${esc(b.name)}</b><br>
+            Jam ${esc(b.time)} | ${type(b)}
+            ${b.takeAway ? "" : `<br>Meja: ${esc(b.table || "-")}`}
+          </div>
+          <div style="display:flex;gap:12px;flex-shrink:0;margin-right:12px">
+            ${b.deposit>0 ? depoIcon : ""}
+            ${b.takeAway ? bagIcon : ""}
+          </div>
         </div>
       `).join("") || "Belum ada booking."}
     ${admin() ? btn("add","+ Tambah Booking") : ""}
